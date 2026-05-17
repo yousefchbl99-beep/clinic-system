@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>إدارة الحجوزات</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Tahoma;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:25px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+flex-wrap:wrap;
+gap:15px;
+}
+
+h1{
+color:#38bdf8;
+font-size:38px;
+}
+
+button{
+background:#38bdf8;
+border:none;
+padding:12px 20px;
+border-radius:12px;
+cursor:pointer;
+color:white;
+font-size:16px;
+font-weight:bold;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.03);
+}
+
+.search-box{
+width:100%;
+padding:14px;
+margin-bottom:20px;
+border:none;
+border-radius:14px;
+background:#334155;
+color:white;
+font-size:16px;
+outline:none;
+}
+
+.table-container{
+overflow-x:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:#1e293b;
+border-radius:20px;
+overflow:hidden;
+min-width:900px;
+}
+
+th{
+background:#38bdf8;
+padding:16px;
+font-size:18px;
+}
+
+td{
+padding:14px;
+text-align:center;
+border-bottom:1px solid #334155;
+font-size:15px;
+}
+
+.status-select{
+padding:10px;
+border:none;
+border-radius:10px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.delete-btn{
+background:#dc2626;
+padding:8px 14px;
+border:none;
+border-radius:10px;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+
+.logout-btn{
+background:#ef4444;
+}
+
+.form-box{
+background:#1e293b;
+padding:20px;
+border-radius:20px;
+margin-bottom:25px;
+display:none;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+margin-bottom:16px;
+border:none;
+border-radius:12px;
+background:#334155;
+color:white;
+font-size:16px;
+outline:none;
+}
+
+.save-btn{
+width:100%;
+}
+
+@media(max-width:700px){
+
+h1{
+font-size:28px;
+}
+
+body{
+padding:15px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="top">
+
+<h1>
+📅 إدارة الحجوزات
+</h1>
+
+<div>
+
+<button onclick="showForm()">
+➕ حجز جديد
+</button>
+
+<button
+class="logout-btn"
+onclick="logout()"
+>
+
+🚪 خروج
+
+</button>
+
+</div>
+
+</div>
+
+<!-- FORM -->
+
+<div class="form-box" id="formBox">
+
+<input
+type="text"
+id="patientName"
+placeholder="اسم المريض"
+>
+
+<input
+type="tel"
+id="patientPhone"
+placeholder="رقم الهاتف"
+>
+
+<input
+type="date"
+id="date"
+>
+
+<input
+type="time"
+id="time"
+>
+
+<select id="visitType">
+
+<option value="كشف">
+كشف
+</option>
+
+<option value="إعادة">
+إعادة
+</option>
+
+<option value="استشارة">
+استشارة
+</option>
+
+</select>
+
+<select id="doctorSelect">
+
+<option value="">
+اختر الطبيب
+</option>
+
+</select>
+
+<button
+class="save-btn"
+onclick="addAppointment()"
+>
+
+حفظ الحجز
+
+</button>
+
+</div>
+
+<!-- SEARCH -->
+
+<input
+type="text"
+id="searchInput"
+class="search-box"
+placeholder="🔍 ابحث باسم المريض"
+onkeyup="searchAppointments()"
+>
+
+<!-- TABLE -->
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>المريض</th>
+<th>رقم الهاتف</th>
+<th>التاريخ</th>
+<th>الوقت</th>
+<th>نوع الزيارة</th>
+<th>الطبيب</th>
+<th>الحالة</th>
+<th>حذف</th>
+
+</tr>
+
+</thead>
+
+<tbody id="appointmentsTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+/* حماية الصفحة */
+
+const user =
+localStorage.getItem("user");
+
+if(!user){
+
+window.location.href =
+"login.html";
+
+}
+
+/* تسجيل خروج */
+
+function logout(){
+
+localStorage.removeItem("user");
+
+window.location.href =
+"login.html";
+
+}
+
+let table =
+document.getElementById("appointmentsTable");
+
+/* تحميل الدكاترة */
+
+async function loadDoctors(){
+
+try{
+
+const response =
+await fetch(
+"http://localhost:3000/doctors"
+);
+
+const doctors =
+await response.json();
+
+const doctorSelect =
+document.getElementById("doctorSelect");
+
+doctorSelect.innerHTML = `
+
+<option value="">
+اختر الطبيب
+</option>
+
+`;
+
+doctors.forEach((doctor)=>{
+
+doctorSelect.innerHTML += `
+
+<option value="${doctor.name}">
+${doctor.name} - ${doctor.specialty}
+</option>
+
+`;
+
+});
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* إظهار الفورم */
+
+function showForm(){
+
+let form =
+document.getElementById("formBox");
+
+if(form.style.display == "block"){
+
+form.style.display = "none";
+
+}else{
+
+form.style.display = "block";
+
+}
+
+}
+
+/* تحميل الحجوزات */
+
+async function loadAppointments(){
+
+try{
+
+const response =
+await fetch(
+"http://localhost:3000/appointments"
+);
+
+const appointments =
+await response.json();
+
+table.innerHTML = "";
+
+if(appointments.length == 0){
+
+table.innerHTML = `
+
+<tr>
+
+<td colspan="8">
+لا يوجد حجوزات
+</td>
+
+</tr>
+
+`;
+
+return;
+
+}
+
+appointments.forEach((app)=>{
+
+let statusColor = "#f59e0b";
+
+if(app.status == "confirmed"){
+statusColor = "#16a34a";
+}
+
+if(app.status == "cancelled"){
+statusColor = "#dc2626";
+}
+
+table.innerHTML += `
+
+<tr>
+
+<td>${app.name || "-"}</td>
+
+<td>${app.phone || "-"}</td>
+
+<td>${app.appointment_date || "-"}</td>
+
+<td>${app.appointment_time || "-"}</td>
+
+<td>${app.visit_type || "-"}</td>
+
+<td>${app.doctor || "-"}</td>
+
+<td>
+
+<select
+class="status-select"
+style="background:${statusColor}"
+onchange="changeStatus(${app.id},this.value)"
+>
+
+<option value="waiting"
+${app.status=="waiting" ? "selected" : ""}>
+انتظار
+</option>
+
+<option value="confirmed"
+${app.status=="confirmed" ? "selected" : ""}>
+تم التأكيد
+</option>
+
+<option value="cancelled"
+${app.status=="cancelled" ? "selected" : ""}>
+ملغي
+</option>
+
+</select>
+
+</td>
+
+<td>
+
+<button
+class="delete-btn"
+onclick="deleteAppointment(${app.id})"
+>
+
+🗑 حذف
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* إضافة حجز */
+
+async function addAppointment(){
+
+const patient =
+document.getElementById("patientName").value;
+
+const phone =
+document.getElementById("patientPhone").value;
+
+const date =
+document.getElementById("date").value;
+
+const time =
+document.getElementById("time").value;
+
+const type =
+document.getElementById("visitType").value;
+
+const doctor =
+document.getElementById("doctorSelect").value;
+
+if(
+patient == "" ||
+phone == "" ||
+date == "" ||
+time == "" ||
+doctor == ""
+){
+
+alert("املأ كل البيانات");
+
+return;
+
+}
+
+try{
+
+await fetch(
+
+"http://localhost:3000/appointments",
+
+{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+name: patient,
+phone: phone,
+doctor: doctor,
+visit_type: type,
+appointment_date: date,
+appointment_time: time,
+status:"waiting"
+
+})
+
+}
+
+);
+
+alert("تم إضافة الحجز ✅");
+
+document.getElementById("patientName").value = "";
+document.getElementById("patientPhone").value = "";
+document.getElementById("date").value = "";
+document.getElementById("time").value = "";
+
+loadAppointments();
+
+}
+catch(error){
+
+console.log(error);
+
+alert("فشل إضافة الحجز");
+
+}
+
+}
+
+/* حذف */
+
+async function deleteAppointment(id){
+
+if(confirm("هل تريد حذف الحجز؟")){
+
+try{
+
+await fetch(
+
+`http://localhost:3000/appointments/${id}`,
+
+{
+method:"DELETE"
+}
+
+);
+
+loadAppointments();
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+}
+
+/* تعديل الحالة */
+
+async function changeStatus(id,status){
+
+try{
+
+const oldDataResponse =
+await fetch(
+"http://localhost:3000/appointments"
+);
+
+const oldAppointments =
+await oldDataResponse.json();
+
+const appointment =
+oldAppointments.find(app=>app.id == id);
+
+await fetch(
+
+`http://localhost:3000/appointments/${id}`,
+
+{
+
+method:"PUT",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+name: appointment.name,
+phone: appointment.phone,
+doctor: appointment.doctor,
+visit_type: appointment.visit_type,
+appointment_date: appointment.appointment_date,
+appointment_time: appointment.appointment_time,
+status: status
+
+})
+
+}
+
+);
+
+loadAppointments();
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* البحث */
+
+function searchAppointments(){
+
+let input =
+document.getElementById("searchInput")
+.value
+.toLowerCase();
+
+let rows =
+document.querySelectorAll("#appointmentsTable tr");
+
+rows.forEach(row=>{
+
+if(row.cells.length > 0){
+
+let patient =
+row.cells[0]
+.innerText
+.toLowerCase();
+
+if(patient.includes(input)){
+
+row.style.display = "";
+
+}else{
+
+row.style.display = "none";
+
+}
+
+}
+
+});
+
+}
+
+/* تشغيل */
+
+loadDoctors();
+
+loadAppointments();
+
+/* تحديث تلقائي */
+
+setInterval(()=>{
+
+loadAppointments();
+
+},3000);
+
+</script>
+
+</body>
+
+</html>

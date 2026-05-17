@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>نظام إدارة العيادة</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Tahoma;
+}
+
+body{
+background:#0f172a;
+color:white;
+display:flex;
+gap:20px;
+padding:18px;
+min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:240px;
+background:#131c31;
+border-radius:22px;
+padding:20px 15px;
+}
+
+.logo{
+font-size:28px;
+margin-bottom:30px;
+color:#38bdf8;
+text-align:center;
+font-weight:bold;
+}
+
+.menu{
+list-style:none;
+}
+
+.menu li{
+background:#4f46e5;
+padding:16px;
+margin-bottom:14px;
+border-radius:16px;
+cursor:pointer;
+font-size:20px;
+font-weight:bold;
+transition:0.3s;
+text-align:center;
+}
+
+.menu li:hover{
+background:#38bdf8;
+transform:scale(1.03);
+}
+
+/* MAIN */
+
+.main{
+flex:1;
+border-right:3px solid #38bdf8;
+padding-right:22px;
+}
+
+.top-title{
+font-size:48px;
+margin-bottom:8px;
+font-weight:bold;
+}
+
+.sub{
+color:#94a3b8;
+margin-bottom:30px;
+font-size:24px;
+}
+
+/* CARDS */
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+gap:16px;
+}
+
+.card{
+background:#1e293b;
+padding:18px;
+border-radius:18px;
+min-height:140px;
+
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+
+text-align:center;
+
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-4px);
+}
+
+.card h3{
+color:#38bdf8;
+font-size:22px;
+margin-bottom:15px;
+}
+
+.card p{
+font-size:34px;
+font-weight:bold;
+}
+
+/* BOTTOM */
+
+.bottom-section{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+margin-top:20px;
+}
+
+.recent-box{
+background:#1e293b;
+padding:18px;
+border-radius:18px;
+}
+
+.recent-box h2{
+margin-bottom:18px;
+color:#38bdf8;
+font-size:24px;
+}
+
+.appointment-item{
+background:#312e81;
+padding:12px;
+border-radius:12px;
+margin-bottom:10px;
+font-size:15px;
+line-height:1.8;
+}
+
+/* BUTTON */
+
+button{
+background:#38bdf8;
+border:none;
+padding:12px;
+border-radius:12px;
+color:white;
+cursor:pointer;
+font-size:15px;
+font-weight:bold;
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+body{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+}
+
+.bottom-section{
+grid-template-columns:1fr;
+}
+
+.top-title{
+font-size:36px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<h2 class="logo">
+🏥 العيادة
+</h2>
+
+<ul class="menu">
+
+<li onclick="window.location.href='index.html'">
+📊 لوحة التحكم
+</li>
+
+<li onclick="window.location.href='patients.html'">
+🧑‍🤝‍🧑 المرضى
+</li>
+
+<li onclick="window.location.href='appointments.html'">
+🗓 الحجوزات
+</li>
+
+<li onclick="window.location.href='doctors.html'">
+👨‍⚕️ الأطباء
+</li>
+
+<li onclick="window.location.href='invoices.html'">
+💰 الفواتير
+</li>
+
+<li onclick="window.location.href='settings.html'">
+⚙️ الإعدادات
+</li>
+
+<li onclick="logout()">
+🚪 تسجيل الخروج
+</li>
+
+</ul>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+<h1 class="top-title">
+لوحة التحكم
+</h1>
+
+<p class="sub">
+مرحباً بك في نظام إدارة العيادة
+</p>
+
+<!-- CARDS -->
+
+<div class="cards">
+
+<div class="card">
+<h3>عدد المرضى</h3>
+<p id="patientsCount">0</p>
+</div>
+
+<div class="card">
+<h3>الحجوزات اليوم</h3>
+<p id="appointmentsCount">0</p>
+</div>
+
+<div class="card">
+<h3>عدد الأطباء</h3>
+<p id="doctorsCount">0</p>
+</div>
+
+<div class="card">
+<h3>الإيرادات</h3>
+<p id="totalRevenue">0 جنيه</p>
+</div>
+
+</div>
+
+<!-- BOTTOM -->
+
+<div class="bottom-section">
+
+<!-- الحجوزات -->
+
+<div class="recent-box">
+
+<h2>
+📅 آخر الحجوزات
+</h2>
+
+<div id="recentAppointments">
+
+<div class="appointment-item">
+لا يوجد حجوزات حالياً
+</div>
+
+</div>
+
+</div>
+
+<!-- المصروفات -->
+
+<div class="recent-box">
+
+<h2>
+💸 المصروفات
+</h2>
+
+<input
+type="number"
+id="expenseInput"
+placeholder="أدخل المصروف"
+style="
+width:100%;
+padding:12px;
+border:none;
+border-radius:12px;
+background:#334155;
+color:white;
+margin-bottom:12px;
+"
+>
+
+<button onclick="addExpense()">
+➕ إضافة مصروف
+</button>
+
+<div id="expensesList" style="margin-top:15px;"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* حماية الصفحة */
+
+const user =
+localStorage.getItem("user");
+
+if(!user){
+
+window.location.href =
+"login.html";
+
+}
+
+/* تسجيل خروج */
+
+function logout(){
+
+localStorage.removeItem("user");
+
+window.location.href =
+"login.html";
+
+}
+
+/* العناصر */
+
+const recentBox =
+document.getElementById("recentAppointments");
+
+/* مصروفات */
+
+let expenses =
+JSON.parse(localStorage.getItem("expenses")) || [];
+
+/* تحميل الحجوزات */
+
+async function loadAppointments(){
+
+try{
+
+const response =
+await fetch("http://localhost:3000/appointments");
+
+const appointments =
+await response.json();
+
+/* عدد الحجوزات */
+
+document.getElementById("appointmentsCount").innerHTML =
+appointments.length;
+
+/* تحميل المرضى */
+
+loadPatientsCount();
+
+/* تحميل الدكاترة */
+
+loadDoctorsCount();
+
+/* الإيرادات */
+
+updateRevenue(appointments.length);
+
+/* تنظيف */
+
+recentBox.innerHTML = "";
+
+/* لو مفيش حجوزات */
+
+if(appointments.length === 0){
+
+recentBox.innerHTML = `
+
+<div class="appointment-item">
+لا يوجد حجوزات حالياً
+</div>
+
+`;
+
+return;
+
+}
+
+/* عرض الحجوزات */
+
+appointments.forEach((app)=>{
+
+recentBox.innerHTML += `
+
+<div class="appointment-item">
+
+👤 ${app.name || "-"}
+
+<br>
+
+📞 ${app.phone || "-"}
+
+<br>
+
+👨‍⚕️ ${app.doctor || "-"}
+
+<br>
+
+📅 ${app.appointment_date || "-"}
+
+<br>
+
+⏰ ${app.appointment_time || "-"}
+
+<br><br>
+
+<button onclick="deleteAppointment(${app.id})">
+
+🗑 حذف
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* تحميل عدد المرضى */
+
+async function loadPatientsCount(){
+
+try{
+
+const response =
+await fetch("http://localhost:3000/patients");
+
+const patients =
+await response.json();
+
+document.getElementById("patientsCount").innerHTML =
+patients.length;
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* تحميل عدد الدكاترة */
+
+async function loadDoctorsCount(){
+
+try{
+
+const response =
+await fetch("http://localhost:3000/doctors");
+
+const doctors =
+await response.json();
+
+document.getElementById("doctorsCount").innerHTML =
+doctors.length;
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* حذف حجز */
+
+async function deleteAppointment(id){
+
+try{
+
+await fetch(
+
+`http://localhost:3000/appointments/${id}`,
+
+{
+method:"DELETE"
+}
+
+);
+
+loadAppointments();
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* تحميل المصروفات */
+
+function loadExpenses(){
+
+const box =
+document.getElementById("expensesList");
+
+box.innerHTML = "";
+
+expenses.forEach((exp,index)=>{
+
+box.innerHTML += `
+
+<div class="appointment-item">
+
+💸 ${exp} جنيه
+
+<button
+onclick="deleteExpense(${index})"
+style="
+float:left;
+background:#dc2626;
+margin-right:10px;
+"
+>
+
+حذف
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+/* الإيرادات */
+
+function updateRevenue(count){
+
+let revenue =
+count * 200;
+
+let totalExpenses = 0;
+
+expenses.forEach(exp=>{
+
+totalExpenses += Number(exp);
+
+});
+
+document.getElementById("totalRevenue").innerHTML =
+
+(revenue - totalExpenses) + " جنيه";
+
+}
+
+/* إضافة مصروف */
+
+function addExpense(){
+
+const input =
+document.getElementById("expenseInput");
+
+if(input.value == "") return;
+
+expenses.push(input.value);
+
+localStorage.setItem(
+"expenses",
+JSON.stringify(expenses)
+);
+
+input.value = "";
+
+loadExpenses();
+
+loadAppointments();
+
+}
+
+/* حذف مصروف */
+
+function deleteExpense(index){
+
+expenses.splice(index,1);
+
+localStorage.setItem(
+"expenses",
+JSON.stringify(expenses)
+);
+
+loadExpenses();
+
+loadAppointments();
+
+}
+
+/* تشغيل */
+
+loadAppointments();
+
+loadExpenses();
+
+/* تحديث تلقائي */
+
+setInterval(()=>{
+
+loadAppointments();
+
+},3000);
+
+</script>
+
+</body>
+
+</html>

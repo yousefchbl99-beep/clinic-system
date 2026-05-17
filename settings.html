@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>إعدادات النظام</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Tahoma;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:25px;
+}
+
+/* CONTAINER */
+
+.container{
+max-width:950px;
+margin:auto;
+}
+
+/* TOP */
+
+.top-bar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+gap:15px;
+flex-wrap:wrap;
+}
+
+/* TITLE */
+
+.title{
+font-size:40px;
+color:#38bdf8;
+font-weight:bold;
+}
+
+/* LOGOUT */
+
+.logout-btn{
+background:#ef4444;
+padding:12px 18px;
+border:none;
+border-radius:12px;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* SETTINGS BOX */
+
+.settings-box{
+background:#131c31;
+padding:25px;
+border-radius:22px;
+
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:18px;
+}
+
+/* FULL WIDTH */
+
+.full{
+grid-column:1 / 3;
+}
+
+/* INPUTS */
+
+.field{
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+label{
+font-size:18px;
+font-weight:bold;
+}
+
+input,
+select{
+padding:14px;
+border:none;
+border-radius:14px;
+background:#312e81;
+color:white;
+font-size:17px;
+outline:none;
+}
+
+/* BUTTONS */
+
+.buttons{
+grid-column:1 / 3;
+display:flex;
+gap:15px;
+margin-top:10px;
+}
+
+button{
+flex:1;
+padding:15px;
+border:none;
+border-radius:14px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.save-btn{
+background:#67e8f9;
+color:#0f172a;
+}
+
+.reset-btn{
+background:#fb7185;
+color:white;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+/* SUCCESS */
+
+.success{
+grid-column:1 / 3;
+background:#16a34a;
+padding:14px;
+border-radius:14px;
+display:none;
+text-align:center;
+font-size:17px;
+}
+
+/* CONTROL BOX */
+
+.control-box{
+margin-top:25px;
+background:#131c31;
+padding:18px;
+border-radius:18px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+}
+
+.control-card{
+background:#1e293b;
+padding:18px;
+border-radius:16px;
+text-align:center;
+}
+
+.control-card h3{
+color:#38bdf8;
+font-size:18px;
+margin-bottom:12px;
+}
+
+.control-card p{
+font-size:24px;
+font-weight:bold;
+}
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+.settings-box{
+grid-template-columns:1fr;
+}
+
+.full,
+.buttons,
+.success{
+grid-column:auto;
+}
+
+.buttons{
+flex-direction:column;
+}
+
+.title{
+font-size:30px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top-bar">
+
+<h1 class="title">
+⚙️ إعدادات النظام
+</h1>
+
+<button
+class="logout-btn"
+onclick="logout()"
+>
+
+🚪 خروج
+
+</button>
+
+</div>
+
+<div class="settings-box">
+
+<!-- اسم العيادة -->
+
+<div class="field full">
+
+<label>
+اسم العيادة
+</label>
+
+<input type="text" id="clinicName">
+
+</div>
+
+<!-- أسعار -->
+
+<div class="field">
+
+<label>
+سعر الكشف
+</label>
+
+<input type="number" id="كشف">
+
+</div>
+
+<div class="field">
+
+<label>
+سعر الإعادة
+</label>
+
+<input type="number" id="إعادة">
+
+</div>
+
+<div class="field">
+
+<label>
+سعر الاستشارة
+</label>
+
+<input type="number" id="استشارة">
+
+</div>
+
+<div class="field">
+
+<label>
+سعر الخدمة المنزلية
+</label>
+
+<input type="number" id="homeVisit">
+
+</div>
+
+<!-- المواعيد -->
+
+<div class="field">
+
+<label>
+موعد فتح العيادة
+</label>
+
+<input type="time" id="openTime">
+
+</div>
+
+<div class="field">
+
+<label>
+موعد غلق العيادة
+</label>
+
+<input type="time" id="closeTime">
+
+</div>
+
+<div class="field">
+
+<label>
+مدة الحجز بالدقائق
+</label>
+
+<input type="number" id="visitDuration">
+
+</div>
+
+<div class="field">
+
+<label>
+عدد الحجوزات اليومية
+</label>
+
+<input type="number" id="maxAppointments">
+
+</div>
+
+<!-- الإشعارات -->
+
+<div class="field">
+
+<label>
+تشغيل صوت الإشعارات
+</label>
+
+<select id="notifications">
+
+<option value="on">
+تشغيل
+</option>
+
+<option value="off">
+إيقاف
+</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+نوع صوت الإشعار
+</label>
+
+<select id="notificationSound">
+
+<option value="sound1">
+الصوت 1
+</option>
+
+<option value="sound2">
+الصوت 2
+</option>
+
+<option value="sound3">
+الصوت 3
+</option>
+
+</select>
+
+</div>
+
+<!-- الحجز -->
+
+<div class="field">
+
+<label>
+تفعيل الحجز الأونلاين
+</label>
+
+<select id="onlineBooking">
+
+<option value="on">
+مفعل
+</option>
+
+<option value="off">
+مغلق
+</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+منع تعارض المواعيد
+</label>
+
+<select id="preventConflict">
+
+<option value="yes">
+نعم
+</option>
+
+<option value="no">
+لا
+</option>
+
+</select>
+
+</div>
+
+<!-- الأزرار -->
+
+<div class="buttons">
+
+<button class="save-btn"
+onclick="saveSettings()">
+
+💾 حفظ الإعدادات
+
+</button>
+
+<button class="reset-btn"
+onclick="resetSystem()">
+
+🗑 إعادة ضبط النظام
+
+</button>
+
+</div>
+
+<div class="success" id="successBox">
+
+✅ تم حفظ الإعدادات بنجاح
+
+</div>
+
+</div>
+
+<!-- CONTROL BOX -->
+
+<div class="control-box">
+
+<div class="control-card">
+
+<h3>
+عدد المرضى
+</h3>
+
+<p id="patientsCount">
+0
+</p>
+
+</div>
+
+<div class="control-card">
+
+<h3>
+عدد الحجوزات
+</h3>
+
+<p id="appointmentsCount">
+0
+</p>
+
+</div>
+
+<div class="control-card">
+
+<h3>
+الإيرادات
+</h3>
+
+<p id="revenueCount">
+0
+</p>
+
+</div>
+
+<div class="control-card">
+
+<h3>
+عدد الأطباء
+</h3>
+
+<p id="doctorsCount">
+0
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* حماية الصفحة */
+
+const user =
+localStorage.getItem("user");
+
+if(!user){
+
+window.location.href =
+"login.html";
+
+}
+
+/* تسجيل خروج */
+
+function logout(){
+
+localStorage.removeItem("user");
+
+window.location.href =
+"login.html";
+
+}
+
+/* تحميل الإحصائيات */
+
+async function loadStats(){
+
+try{
+
+/* المرضى */
+
+const patientsResponse =
+await fetch(
+"http://localhost:3000/patients"
+);
+
+const patients =
+await patientsResponse.json();
+
+document.getElementById("patientsCount").innerHTML =
+patients.length;
+
+/* الحجوزات */
+
+const appointmentsResponse =
+await fetch(
+"http://localhost:3000/appointments"
+);
+
+const appointments =
+await appointmentsResponse.json();
+
+document.getElementById("appointmentsCount").innerHTML =
+appointments.length;
+
+/* الدكاترة */
+
+const doctorsResponse =
+await fetch(
+"http://localhost:3000/doctors"
+);
+
+const doctors =
+await doctorsResponse.json();
+
+document.getElementById("doctorsCount").innerHTML =
+doctors.length;
+
+/* الفواتير */
+
+const invoicesResponse =
+await fetch(
+"http://localhost:3000/invoices"
+);
+
+const invoices =
+await invoicesResponse.json();
+
+let totalRevenue = 0;
+
+invoices.forEach(invoice=>{
+
+totalRevenue += Number(invoice.amount);
+
+});
+
+document.getElementById("revenueCount").innerHTML =
+totalRevenue + " ج";
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+/* تحميل البيانات */
+
+function loadSettings(){
+
+document.getElementById("clinicName").value =
+localStorage.getItem("clinicName") || "عيادتي";
+
+document.getElementById("كشف").value =
+localStorage.getItem("كشف") || 300;
+
+document.getElementById("إعادة").value =
+localStorage.getItem("إعادة") || 150;
+
+document.getElementById("استشارة").value =
+localStorage.getItem("استشارة") || 500;
+
+document.getElementById("homeVisit").value =
+localStorage.getItem("homeVisit") || 700;
+
+document.getElementById("openTime").value =
+localStorage.getItem("openTime") || "15:00";
+
+document.getElementById("closeTime").value =
+localStorage.getItem("closeTime") || "23:00";
+
+document.getElementById("visitDuration").value =
+localStorage.getItem("visitDuration") || 30;
+
+document.getElementById("maxAppointments").value =
+localStorage.getItem("maxAppointments") || 25;
+
+document.getElementById("notifications").value =
+localStorage.getItem("notifications") || "on";
+
+document.getElementById("notificationSound").value =
+localStorage.getItem("notificationSound") || "sound1";
+
+document.getElementById("onlineBooking").value =
+localStorage.getItem("onlineBooking") || "on";
+
+document.getElementById("preventConflict").value =
+localStorage.getItem("preventConflict") || "yes";
+
+}
+
+/* حفظ */
+
+function saveSettings(){
+
+localStorage.setItem(
+"clinicName",
+document.getElementById("clinicName").value
+);
+
+localStorage.setItem(
+"كشف",
+document.getElementById("كشف").value
+);
+
+localStorage.setItem(
+"إعادة",
+document.getElementById("إعادة").value
+);
+
+localStorage.setItem(
+"استشارة",
+document.getElementById("استشارة").value
+);
+
+localStorage.setItem(
+"homeVisit",
+document.getElementById("homeVisit").value
+);
+
+localStorage.setItem(
+"openTime",
+document.getElementById("openTime").value
+);
+
+localStorage.setItem(
+"closeTime",
+document.getElementById("closeTime").value
+);
+
+localStorage.setItem(
+"visitDuration",
+document.getElementById("visitDuration").value
+);
+
+localStorage.setItem(
+"maxAppointments",
+document.getElementById("maxAppointments").value
+);
+
+localStorage.setItem(
+"notifications",
+document.getElementById("notifications").value
+);
+
+localStorage.setItem(
+"notificationSound",
+document.getElementById("notificationSound").value
+);
+
+localStorage.setItem(
+"onlineBooking",
+document.getElementById("onlineBooking").value
+);
+
+localStorage.setItem(
+"preventConflict",
+document.getElementById("preventConflict").value
+);
+
+document.getElementById("successBox").style.display =
+"block";
+
+setTimeout(()=>{
+
+document.getElementById("successBox").style.display =
+"none";
+
+},2000);
+
+}
+
+/* RESET */
+
+function resetSystem(){
+
+let confirmReset =
+confirm("هل تريد حذف كل بيانات النظام؟");
+
+if(confirmReset){
+
+localStorage.clear();
+
+alert("تم حذف البيانات");
+
+location.reload();
+
+}
+
+}
+
+/* START */
+
+loadSettings();
+
+loadStats();
+
+</script>
+
+</body>
+
+</html>

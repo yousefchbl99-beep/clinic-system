@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+حجز موعد
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Tahoma;
+}
+
+body{
+
+background:#0f172a;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+min-height:100vh;
+
+padding:15px;
+
+}
+
+/* BOX */
+
+.booking-box{
+
+background:#1e293b;
+
+width:100%;
+max-width:520px;
+
+padding:25px;
+
+border-radius:28px;
+
+box-shadow:0 0 25px rgba(0,0,0,0.35);
+
+}
+
+/* TITLE */
+
+h1{
+
+color:#38bdf8;
+
+text-align:center;
+
+margin-bottom:10px;
+
+font-size:34px;
+
+}
+
+.sub{
+
+text-align:center;
+
+color:#94a3b8;
+
+margin-bottom:28px;
+
+font-size:15px;
+
+}
+
+/* LABEL */
+
+label{
+
+display:block;
+
+margin-bottom:10px;
+
+color:white;
+
+font-size:16px;
+
+font-weight:bold;
+
+}
+
+/* INPUTS */
+
+input,
+select{
+
+width:100%;
+
+padding:15px;
+
+margin-bottom:18px;
+
+border:none;
+
+border-radius:14px;
+
+background:#334155;
+
+color:white;
+
+font-size:16px;
+
+outline:none;
+
+transition:0.3s;
+
+}
+
+input:focus,
+select:focus{
+
+border:2px solid #38bdf8;
+
+background:#243244;
+
+}
+
+/* BUTTON */
+
+button{
+
+width:100%;
+
+padding:16px;
+
+border:none;
+
+border-radius:14px;
+
+background:#38bdf8;
+
+color:white;
+
+font-size:18px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:0.3s;
+
+}
+
+button:hover{
+
+transform:scale(1.02);
+
+background:#0ea5e9;
+
+}
+
+/* SUCCESS */
+
+.success{
+
+background:#16a34a;
+
+padding:14px;
+
+border-radius:12px;
+
+margin-top:18px;
+
+display:none;
+
+text-align:center;
+
+font-size:16px;
+
+color:white;
+
+line-height:1.8;
+
+}
+
+/* LOADING */
+
+.loading{
+
+display:none;
+
+text-align:center;
+
+margin-top:15px;
+
+color:#38bdf8;
+
+font-size:15px;
+
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+.booking-box{
+
+padding:18px;
+
+border-radius:20px;
+
+}
+
+h1{
+
+font-size:28px;
+
+}
+
+.sub{
+
+font-size:14px;
+
+}
+
+input,
+select,
+button{
+
+font-size:15px;
+
+padding:14px;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="booking-box">
+
+<h1>
+📅 حجز موعد
+</h1>
+
+<p class="sub">
+احجز موعدك بسهولة وسيتم التواصل معك لتأكيد الحجز
+</p>
+
+<input
+type="text"
+id="patientName"
+placeholder="اسم المريض"
+>
+
+<input
+type="tel"
+id="patientPhone"
+placeholder="رقم الهاتف"
+>
+
+<label>
+اختر التاريخ
+</label>
+
+<input
+type="date"
+id="date"
+>
+
+<label>
+اختر الساعة
+</label>
+
+<input
+type="time"
+id="time"
+>
+
+<select id="visitType">
+
+<option value="كشف">
+كشف
+</option>
+
+<option value="إعادة">
+إعادة
+</option>
+
+<option value="استشارة">
+استشارة
+</option>
+
+</select>
+
+<!-- الدكاترة -->
+
+<select id="doctorSelect">
+
+<option value="">
+اختر الطبيب المعالج
+</option>
+
+</select>
+
+<button onclick="bookAppointment()" id="bookBtn">
+
+تأكيد الحجز
+
+</button>
+
+<div
+class="loading"
+id="loadingBox"
+>
+
+⏳ جاري تأكيد الحجز...
+
+</div>
+
+<div
+class="success"
+id="successBox"
+>
+
+✅ تم إرسال الحجز بنجاح  
+سيتم التواصل معك قريبًا لتأكيد الموعد
+
+</div>
+
+</div>
+
+<script>
+
+/* تحميل الدكاترة */
+
+async function loadDoctors(){
+
+try{
+
+const response =
+await fetch("http://localhost:3000/doctors");
+
+const doctors =
+await response.json();
+
+const doctorSelect =
+document.getElementById("doctorSelect");
+
+doctorSelect.innerHTML = `
+
+<option value="">
+اختر الطبيب المعالج
+</option>
+
+`;
+
+doctors.forEach(doc=>{
+
+doctorSelect.innerHTML += `
+
+<option value="${doc.name}">
+${doc.name} - ${doc.specialty}
+</option>
+
+`;
+
+});
+
+}
+
+catch(error){
+
+console.log(error);
+
+alert("فشل تحميل الدكاترة");
+
+}
+
+}
+
+/* تشغيل */
+
+loadDoctors();
+
+/* الحجز */
+
+async function bookAppointment(){
+
+const patient =
+document.getElementById("patientName").value.trim();
+
+const phone =
+document.getElementById("patientPhone").value.trim();
+
+const date =
+document.getElementById("date").value;
+
+const time =
+document.getElementById("time").value;
+
+const type =
+document.getElementById("visitType").value;
+
+const doctor =
+document.getElementById("doctorSelect").value;
+
+/* تحقق */
+
+if(
+patient === "" ||
+phone === "" ||
+date === "" ||
+time === "" ||
+doctor === ""
+){
+
+alert("من فضلك املأ كل البيانات");
+
+return;
+
+}
+
+/* إظهار اللودينج */
+
+document.getElementById("loadingBox").style.display =
+"block";
+
+document.getElementById("bookBtn").disabled = true;
+
+try{
+
+/* التحقق من تعارض الموعد */
+
+const checkResponse =
+await fetch("http://localhost:3000/appointments");
+
+const appointments =
+await checkResponse.json();
+
+const conflict =
+appointments.find(app =>
+
+app.appointment_date === date &&
+app.appointment_time === time &&
+app.doctor === doctor
+
+);
+
+if(conflict){
+
+alert("هذا الموعد محجوز بالفعل");
+
+document.getElementById("loadingBox").style.display =
+"none";
+
+document.getElementById("bookBtn").disabled = false;
+
+return;
+
+}
+
+/* إضافة الحجز */
+
+const response =
+await fetch(
+
+"http://localhost:3000/appointments",
+
+{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+name: patient,
+phone: phone,
+doctor: doctor,
+visit_type: type,
+appointment_date: date,
+appointment_time: time,
+status:"waiting"
+
+})
+
+}
+
+);
+
+const data =
+await response.json();
+
+console.log(data);
+
+/* نجاح */
+
+document.getElementById("successBox").style.display =
+"block";
+
+/* تنظيف */
+
+document.getElementById("patientName").value = "";
+
+document.getElementById("patientPhone").value = "";
+
+document.getElementById("date").value = "";
+
+document.getElementById("time").value = "";
+
+document.getElementById("doctorSelect").selectedIndex = 0;
+
+/* إخفاء النجاح */
+
+setTimeout(()=>{
+
+document.getElementById("successBox").style.display =
+"none";
+
+},4000);
+
+}
+catch(error){
+
+console.log(error);
+
+alert("حصل خطأ أثناء الحجز");
+
+}
+
+/* إخفاء اللودينج */
+
+document.getElementById("loadingBox").style.display =
+"none";
+
+document.getElementById("bookBtn").disabled = false;
+
+}
+
+</script>
+
+</body>
+
+</html>
